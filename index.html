@@ -205,6 +205,45 @@
             <figcaption>It shows that both values peak at k=11, p=3, and month weight = 1. With the p-value not having much difference. </figcaption>
         </figure>
 
+        <h2>Perceptron: Why It Did Not Converge</h2>
+        <figure class = "figure single">
+            <img src = "milestone03/results/graphs/perceptron_convergence.png" alt="Weight updates per epoch of the Perceptron over 100 epochs, never reaching zero">
+            <figcaption>Weight updates (mistakes) made in each epoch while sweeping the 810 training rows. The count starts at 234, stays between 163 and 234, and is still 176 at epoch 100. It never reaches 0, so training stopped at the 100-epoch limit.</figcaption>
+        </figure>
+
+        <div class = "note-grid">
+            <div class = "note-card">
+                <h3>How it did not converge</h3>
+                <ul>
+                    <li>A converged Perceptron has an epoch with 0 weight updates. Here every epoch made 163 to 234 updates, about 20% to 29% of the 810 training rows (average 186).</li>
+                    <li>The updates barely went down after the first epochs: the first 10 epochs averaged about 196 and the last 10 about 183. The weights keep swinging instead of settling.</li>
+                    <li>The pocket algorithm kept the best weights it saw, from epoch 46, which still misclassify 121 training rows (14.9%, or 85.1% training accuracy).</li>
+                    <li>On the 2024 test data the Perceptron scores only 0.6898 accuracy, well below its training fit.</li>
+                </ul>
+            </div>
+
+            <div class = "note-card">
+                <h3>Why it did not converge</h3>
+                <ul>
+                    <li>The Perceptron convergence theorem only guarantees that training stops when a straight boundary can separate “up” from “down” perfectly. Zero-error epochs never appeared and even the best weights leave 121 training mistakes, so the classes are most likely not linearly separable. This is strong evidence but not a proof, since more epochs were not tried.</li>
+                    <li>Up or down depends on combinations, such as how a region behaves in a particular month. The Perceptron gives each region and each month its own weight and adds them up, so it cannot express these combinations. KNN, which matches similar region and month periods, reaches 0.9120 accuracy against 0.6898 for the Perceptron, which supports this.</li>
+                    <li>The same region and month can be “up” in one year and “down” in another (131 of the 216 region-month pairs have both labels across the training years), so the two classes overlap in the feature space and no line can split them cleanly.</li>
+                    <li>The learning rate stays fixed at 0.51, so every mistake moves the weights by the same size step. On overlapping data this keeps pushing the boundary back and forth.</li>
+                </ul>
+            </div>
+
+            <div class = "note-card">
+                <h3>Possible improvements</h3>
+                <ul>
+                    <li><strong>Better features:</strong> add region-month interaction features, the value for the same month of the previous year, and the gap between recent growth and the region's historical median growth.</li>
+                    <li><strong>More stable training:</strong> decay the learning rate over the epochs or use an averaged Perceptron, and keep the pocket weights as a safeguard. Running more epochs alone is unlikely to help.</li>
+                    <li><strong>Models that handle overlap:</strong> logistic regression or a soft-margin linear SVM still train well when the classes are not separable.</li>
+                    <li><strong>Non-linear versions:</strong> a kernel Perceptron or a small multilayer Perceptron can learn the region-month combinations that a single line cannot.</li>
+                    <li><strong>Time-aware tuning:</strong> choose the learning rate and number of epochs on the 2022 and 2023 validation years, like the KNN tuning, to check how well the model carries over to 2024.</li>
+                </ul>
+            </div>
+        </div>
+
         <h2>K-Means: Choosing the Number of Clusters</h2>
         <div class = "figure-row">
             <figure class = "figure">
@@ -217,6 +256,15 @@
             </figure>
         </div>
     </div>
+    <footer id = "bottom">
+        <h2>[2by2] &middot; CMSC 170 Project</h2>
+        <ul class = "members">
+            <li>Abucay, Mark Leo</li>
+            <li>Labramonte, Nathalie Faith</li>
+            <li>Reyes, Thomas III</li>
+            <li>Solmoro, Kriztian Mer</li>
+        </ul>
+    </footer>
 </div>
 </body>
 </html>
